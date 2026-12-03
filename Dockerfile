@@ -38,16 +38,15 @@ RUN composer install \
     --prefer-dist \
     --optimize-autoloader
 
-
 # Build frontend assets
 FROM node:22-alpine AS assets
 
 WORKDIR /app
 
 COPY . .
+COPY --from=dependencies /var/www/html/vendor ./vendor
 
 RUN npm ci && npm run build
-
 
 # Final application image
 FROM php-base AS runtime
