@@ -12,7 +12,7 @@ use Illuminate\Validation\Rules\Password;              // the password strength 
 // "Change your password" page: where people on a temporary password are sent (hidden from the menu)
 class ChangePassword extends Page
 {
-    protected string $view = 'filament.pages.change-password';      // the Blade file that draws this page
+    protected string $view = 'filament.Pages.change-password';      // the Blade file that draws this page
     protected static bool $shouldRegisterNavigation = false;         // don't show it in the sidebar
     protected static ?string $slug = 'change-password';              // web address: /admin/change-password
     protected static ?string $title = 'Change your password';        // page heading
