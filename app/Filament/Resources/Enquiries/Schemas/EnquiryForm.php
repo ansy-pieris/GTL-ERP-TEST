@@ -231,7 +231,7 @@ class EnquiryForm
                             ->multiple()                           // several files
                             ->maxFiles(10)                         // up to 10
                             ->maxSize(10240)                       // 10 MB each (in KB)
-                            ->disk('local')                        // the server's private storage
+                            ->disk(config('filesystems.enquiry_uploads_disk'))                     // the server's private storage
                             ->directory('enquiry-attachments')     // in its own folder
                             ->visibility('private')                // not reachable from the internet
                             ->storeFileNamesIn('attachment_names') // remember the original file names

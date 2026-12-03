@@ -27,6 +27,7 @@ return [
     | Supported drivers: "local", "ftp", "sftp", "s3"
     |
     */
+    'enquiry_uploads_disk' => env('ENQUIRY_UPLOADS_DISK', 'local'),
 
     'disks' => [
 
