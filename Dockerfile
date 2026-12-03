@@ -56,6 +56,9 @@ COPY . .
 COPY --from=dependencies /var/www/html/vendor ./vendor
 COPY --from=assets /app/public/build ./public/build
 
+# Add TiDB Cloud SSL certificate
+COPY certs/isrgrootx1.pem ./certs/isrgrootx1.pem
+
 # Configure Apache to serve Laravel's public directory
 RUN sed -i 's|/var/www/html|/var/www/html/public|g' \
         /etc/apache2/sites-available/000-default.conf \
