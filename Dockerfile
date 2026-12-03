@@ -5,6 +5,7 @@ RUN apt-get update && apt-get install -y \
     git \
     unzip \
     libicu-dev \
+    libonig-dev \
     libzip-dev \
     libpng-dev \
     libjpeg62-turbo-dev \
