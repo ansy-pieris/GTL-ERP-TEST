@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Gate;                  // Laravel's permission ch
 use Illuminate\Support\ServiceProvider;               // base class for service providers
 use Illuminate\Validation\Rules\Password;             // Laravel's password rules
 use Spatie\Permission\Models\Role;                    // Spatie's Role model
+use Illuminate\Support\Facades\URL;
 
 // App-wide setup that runs every time the app starts
 class AppServiceProvider extends ServiceProvider
@@ -22,6 +23,10 @@ class AppServiceProvider extends ServiceProvider
     // Runs after everything is loaded
     public function boot(): void
     {
+                // Force HTTPS when running behind Render's reverse proxy
+        if (app()->environment('production')) {
+            URL::forceScheme('https');
+        }
         // Super Admin passes every PERMISSION check (names with a dot); policy safety rules still apply to them
         Gate::before(fn ($user, $ability) => str_contains($ability, '.') && $user->hasRole('Super Admin') ? true : null);
 
