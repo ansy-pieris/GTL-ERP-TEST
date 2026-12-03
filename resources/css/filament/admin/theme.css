@@ -1,0 +1,171 @@
+/* ── 1. Starting lines (from Filament) ── */
+@import '../../../../vendor/filament/filament/resources/css/theme.css';   /* Filament's base styling */
+@source '../../../../app/Filament/**/*';                                  /* scan our Filament code for classes */
+@source '../../../../app/Livewire/**/*';                                  /* NEW: scan our Livewire PHP (the public form's buttons) */
+@source '../../../../resources/views/filament/**/*';                      /* scan our Filament views for classes */
+@source '../../../../resources/views/layouts/**/*';                       /* scan the public page frame for classes */
+@source '../../../../resources/views/livewire/**/*';                      /* scan our own Livewire pages (online enquiry form) */
+
+/* ── 2. Our colour names (used as text-brand, bg-ink, etc.) ── */
+@theme {
+    --color-brand: #065F46;         /* dark emerald: green text in light mode */
+    --color-brand-light: #34D399;   /* light emerald: green text in dark mode (readable on black) */
+    --color-leaf: #1BAF4D;          /* logo green: button highlights, status dot */
+    --color-gold: #FACC15;          /* mid yellow: slogan in dark mode */
+    --color-ink: #09090B;           /* near-black: top bar, sidebar, page in dark mode */
+    --color-ink-card: #18181B;      /* dark grey: cards in dark mode */
+    --color-canvas: #FAFAFA;        /* off-white: page background in light mode */
+}
+
+/* ── 3. Page background ── */
+.fi-body {                                                    /* off-white in light mode, near-black in dark mode */
+    @apply bg-canvas dark:bg-ink;
+}
+
+/* ── 4. Top bar (white in light mode, black in dark mode) ── */
+.fi-topbar {                                                  /* white / black bar with a soft shadow underneath */
+    @apply bg-white shadow-sm shadow-gray-950/5 ring-1 ring-gray-200 dark:bg-ink dark:shadow-black/50 dark:ring-white/10;
+}
+.fi-topbar .fi-icon-btn {                                     /* hamburger and other top bar icons: grey, darker on hover */
+    @apply text-gray-500 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-white/10 dark:hover:text-white;
+}
+.fi-body-has-topbar .fi-sidebar-header {                      /* phone-size sidebar header: same as the top bar */
+    @apply bg-white ring-gray-200 dark:bg-ink dark:ring-white/10;
+}
+
+/* ── 5. Sidebar (white / black, green menu items) ── */
+.fi-sidebar {                                                 /* white / black background, thin line on the right edge; width slides smoothly on laptops */
+    @apply border-e border-gray-200 bg-white lg:bg-white dark:border-white/10 dark:bg-ink dark:lg:bg-ink
+           lg:transition-all lg:duration-500 lg:ease-in-out;
+}
+.fi-sidebar.fi-sidebar-open,
+.fi-sidebar {                                                 /* soft shadow along the right edge, separating it from the page */
+    @apply lg:shadow-[4px_0_12px_-4px_rgb(0_0_0/0.08)]! dark:lg:shadow-[4px_0_12px_-4px_rgb(0_0_0/0.6)]!;
+}
+.fi-main-ctn {                                                /* the page content slides along with the sidebar (same speed: 500) */
+    @apply duration-500 ease-in-out;
+}
+.fi-sidebar .fi-icon-btn {                                    /* sidebar icon buttons: grey, darker on hover */
+    @apply text-gray-500 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-white/10 dark:hover:text-white;
+}
+.fi-sidebar-group-label {                                     /* group headings (e.g. "Administration"): small grey capitals */
+    @apply text-xs font-semibold tracking-wider text-gray-400 uppercase dark:text-gray-500;
+}
+.fi-sidebar-group-btn .fi-icon {                              /* group heading arrows: grey */
+    @apply text-gray-400 dark:text-gray-500;
+}
+.fi-sidebar-item-btn {                                        /* each menu row: more padding, rounder corners */
+    @apply rounded-xl px-3 py-2.5;
+}
+.fi-sidebar-item-btn > .fi-icon {                             /* menu icons: dark emerald (light mode), light emerald (dark mode) */
+    @apply text-brand dark:text-brand-light;
+}
+.fi-sidebar-item-label {                                      /* menu text: same greens as the icons */
+    @apply text-brand dark:text-brand-light;
+}
+.fi-sidebar-item.fi-sidebar-item-has-url > .fi-sidebar-item-btn {   /* hovering a menu item: very light green */
+    @apply hover:bg-leaf/10 focus-visible:bg-leaf/10 dark:hover:bg-leaf/10 dark:focus-visible:bg-leaf/10;
+}
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn {           /* current page: light green background, faint green border */
+    @apply bg-leaf/15 ring-1 ring-leaf/30 dark:bg-leaf/15 dark:ring-leaf/30;
+}
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn > .fi-sidebar-item-label {   /* current page text: bold */
+    @apply font-semibold text-brand dark:text-brand-light;
+}
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn > .fi-icon {                 /* current page icon: same green */
+    @apply text-brand dark:text-brand-light;
+}
+.fi-sidebar-footer {                                          /* Filament's footer area (notifications, later): faint divider */
+    @apply border-gray-200 dark:border-white/10;
+}
+
+/* ── 6. Cards (white in light mode, dark grey in dark mode) ── */
+.fi-section:not(.fi-section-not-contained),                   /* boxed sections: welcome box, forms */
+.fi-wi-stats-overview-stat,                                   /* stat cards on dashboards (later) */
+.fi-ta-ctn {                                                  /* tables: users, roles, customers… */
+    @apply rounded-2xl! bg-white! shadow-sm! ring-gray-950/5! dark:bg-ink-card! dark:ring-white/10!;
+}
+
+/* ── 7. Login page ── */
+.fi-simple-layout {                                           /* login background: off-white / near-black */
+    @apply bg-canvas dark:bg-ink;
+}
+.fi-simple-main {                                             /* login card: rounder, soft shadow; dark grey in dark mode */
+    @apply rounded-2xl shadow-xl ring-1 ring-gray-950/5 dark:bg-ink-card dark:ring-white/10;
+}
+
+/* ── 8. Public pages (online enquiry form) — only inside .gtl-public, the staff system is not affected ── */
+.gtl-public {                                                 /* page: deep dark green with soft green glows in two corners */
+    background:
+        radial-gradient(ellipse at top left, rgb(27 175 77 / 0.22), transparent 55%),
+        radial-gradient(ellipse at bottom right, rgb(6 95 70 / 0.45), transparent 55%),
+        #04130d;
+    background-attachment: fixed;                             /* glows stay still while scrolling */
+}
+.gtl-public .fi-section:not(.fi-section-not-contained) {      /* cards: dark green glass, faint green edge, deep shadow */
+    @apply rounded-2xl! bg-emerald-950/70! shadow-2xl! shadow-black/40! ring-1! ring-leaf/25! backdrop-blur-md;
+}
+.gtl-public .fi-section-header {                              /* card headings: green line underneath that fades to the right */
+    @apply pb-3;
+    border-bottom: 2px solid transparent;
+    border-image: linear-gradient(to right, #1BAF4D, rgb(27 175 77 / 0)) 1;
+}
+.gtl-public .fi-section-header-heading {                      /* heading text: bigger, white */
+    @apply text-lg! font-semibold! text-white!;
+}
+.gtl-public .fi-section-header > .fi-icon {                   /* heading icon: solid green circle with a soft glow */
+    @apply h-9! w-9! shrink-0 rounded-full bg-leaf p-2 text-white! shadow-lg shadow-leaf/30;
+}
+.gtl-public .fi-fo-field-label-content {                      /* field labels: bigger, light green-white */
+    @apply text-base! text-emerald-50!;
+}
+.gtl-public .fi-input-wrp {                                   /* input boxes: dark glass, rounded, green edge that glows when clicked into */
+    @apply rounded-xl! bg-white/5! ring-leaf/30! focus-within:ring-2! focus-within:ring-leaf!;
+}
+.gtl-public .fi-input-wrp-prefix .fi-icon {                   /* icons inside the input boxes: soft green */
+    @apply text-brand-light!;
+}
+.gtl-public .fi-input {                                       /* text inside inputs: bigger, taller boxes */
+    @apply py-2.5! text-base! text-white!;
+}
+.gtl-public .fi-fo-repeater-item,                             /* each service block */
+.gtl-public .fi-fieldset {                                    /* question sections and cargo details inside a block */
+    @apply rounded-xl! bg-white/5! ring-1! ring-leaf/20!;
+}
+.gtl-public .gtl-submit {                                     /* the Submit button: taller, bigger text, green glow */
+    @apply py-3.5! text-lg! shadow-lg! shadow-leaf/30!;
+}
+
+/* ── 9. Public form: the 2-step header (green to match the cards) ── */
+.gtl-public .fi-sc-wizard-header {                            /* glass bar behind the steps */
+    @apply mb-6 rounded-2xl bg-emerald-950/70 ring-1 ring-leaf/25 backdrop-blur-md;
+}
+.gtl-public .fi-sc-wizard-header-step-label {                 /* step names in white */
+    @apply text-white;
+}
+.gtl-public .fi-sc-wizard-header-step-description {           /* small text under the step names in soft green */
+    @apply text-emerald-100/70;
+}
+.gtl-public .fi-sc-wizard-header-step.fi-active .fi-sc-wizard-header-step-icon-ctn,      /* the current step's circle… */
+.gtl-public .fi-sc-wizard-header-step.fi-completed .fi-sc-wizard-header-step-icon-ctn {  /* …and finished steps' circles: green */
+    @apply border-leaf bg-leaf text-white;
+}
+
+/* ── 10. Public form: fonts (loaded in layouts/public.blade.php) ── */
+.gtl-public {                                                 /* main text: Poppins (backups if it fails to load) */
+    font-family: 'Poppins', ui-sans-serif, system-ui, sans-serif;
+}
+.gtl-public h1,                                               /* the big "Request a quotation" title… */
+.gtl-public .fi-section-header-heading {                      /* …and the card headings: Lora */
+    font-family: 'Lora', serif;
+}
+
+.gtl-public h2,                                               /* the big "Request a quotation" title… */
+.gtl-public .fi-section-header-heading {                      /* …and the card headings: Lora */
+    font-family: 'Lora', serif;
+} 
+/* ── 11. NEW: Staff system: headings in Lora (loaded by the renderHook in AdminPanelProvider) ── */
+.fi-header-heading,                                           /* page titles, e.g. "Enquiries", "Edit customer" */
+.fi-section-header-heading {                                  /* card headings, e.g. "Company", "Services needed" */
+    font-family: 'Lora', serif;
+}
