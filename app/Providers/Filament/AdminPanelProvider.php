@@ -36,17 +36,22 @@ class AdminPanelProvider extends PanelProvider                     // our settin
             ->brandName('GlobalOne')                               // plain-text name used where the brand view doesn't fit (e.g. page title)
             ->brandLogo(fn () => view('filament.brand'))           // show our brand.blade.php (name + subtitle) instead of plain text
             ->brandLogoHeight('2.75rem')                           // reserve enough height for the three lines of brand text
-            ->font('Poppins')                                     // main font: clean and readable for text, tables and numbers
+            ->font('Poppins')                                      // main font: clean and readable for text, tables and numbers
             ->renderHook(PanelsRenderHook::HEAD_END, fn () => '<link href="https://fonts.bunny.net/css?family=lora:600,700" rel="stylesheet">')   // loads Lora into every staff page's <head> (used for headings)
             ->viteTheme('resources/css/filament/admin/theme.css')  // load our own theme (built by Vite) instead of Filament's default CSS
+
             // ── Login features ─────────────────────────────────────────────
             ->login()                                              // show the login page
             ->passwordReset()                                      // add a "Forgot password?" link that sends a reset email
             ->profile()                                            // add a Profile page in the user menu (change name, email, password)
 
+            // ── After Create / Save ────────────────────────────────────────
+            ->resourceCreatePageRedirect('index')                  // NEW: after Create, go back to that screen's list
+            ->resourceEditPageRedirect('index')                    // NEW: after Save on an Edit page, go back to that screen's list
+
             // ── Notifications bell ─────────────────────────────────────────
-            ->databaseNotifications()                              // NEW: show the bell (top right) with messages stored in the notifications table
-            ->databaseNotificationsPolling('30s')                  // NEW: check for new messages every 30 seconds (no page refresh needed)
+            ->databaseNotifications()                              // show the bell (top right) with messages stored in the notifications table
+            ->databaseNotificationsPolling('30s')                  // check for new messages every 30 seconds (no page refresh needed)
 
             // ── Colours ────────────────────────────────────────────────────
             ->colors([                                             // the colour set used across the whole panel

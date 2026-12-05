@@ -1,7 +1,8 @@
 <?php
 
-namespace App\Models;
+namespace App\Models;                                     // where this class lives
 
+use App\Notifications\AccountManagerAssigned;             // NEW: the "you are now the account manager" alert
 use App\Support\NumberGenerator;                          // the number machine (CUS-0001…)
 use Illuminate\Database\Eloquent\Attributes\Fillable;     // lets us list the columns forms may save
 use Illuminate\Database\Eloquent\Model;                   // base class for every model
@@ -66,21 +67,46 @@ class Customer extends Model
         return $this->hasOne(Contact::class)->where('is_primary', true);
     }
 
-    // NEW: this company's enquiries — newest first
+    // This company's enquiries — newest first
     public function enquiries(): HasMany
     {
         return $this->hasMany(Enquiry::class)->latest();
     }
 
-    // Just before a NEW customer is saved — however it's created (the New enquiry form)
+    // NEW: tell the account manager "this company is now yours" — unless they did it themselves
+    public function notifyNewAccountManager(): void
+    {
+        if (blank($this->account_manager_id)) return;             // no account manager (e.g. a new online customer)
+        if ((int) $this->account_manager_id === (int) auth()->id()) return;   // you set yourself → no alert
+
+        $person = User::find($this->account_manager_id);          // looked up fresh (never an old, cached name)
+        if (! $person || ! $person->is_active) return;            // missing or switched off → no alert
+
+        $person->notify(new AccountManagerAssigned($this, auth()->user()?->name));   // email + bell, "set by Peter"
+    }
+
+    // Automatic rules
     protected static function booted(): void
     {
+        // Just before a NEW customer is saved — however it's created (the New enquiry form, the online form)
         static::creating(function (Customer $customer) {
             if (blank($customer->customer_code)) {        // no code yet → ask the number machine
                 $customer->customer_code = NumberGenerator::next('customer');   // e.g. CUS-0001
             }
             if (blank($customer->billing_currency_id)) {  // no currency picked → use LKR
                 $customer->billing_currency_id = Currency::where('code', 'LKR')->value('id');
+            }
+        });
+
+        // NEW: just after a NEW customer is saved — alert the account manager (skipped when it's the creator)
+        static::created(function (Customer $customer) {
+            $customer->notifyNewAccountManager();
+        });
+
+        // NEW: just after a customer is CHANGED — if the account manager changed, alert the new one
+        static::updated(function (Customer $customer) {
+            if ($customer->wasChanged('account_manager_id')) {   // only when it actually changed
+                $customer->notifyNewAccountManager();
             }
         });
     }
@@ -94,8 +120,8 @@ class Customer extends Model
                 'enquiry_source_id', 'enquiry_source_details',
                 'registered_name', 'registered_address', 'billing_address', 'business_registration_no', 'tax_number', 'notes',
             ])
-            ->logOnlyDirty()
-            ->dontLogEmptyChanges()
+            ->logOnlyDirty()                              // only fields that changed
+            ->dontLogEmptyChanges()                       // skip saves that changed nothing
             ->useLogName('customers');                    // its own log group, easy to find
     }
 }

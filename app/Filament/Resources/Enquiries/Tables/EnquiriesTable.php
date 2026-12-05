@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Filament\Resources\Enquiries\Tables;
+namespace App\Filament\Resources\Enquiries\Tables;                // where this class lives
 
 use App\Models\Enquiry;                                           // CHANNELS and STATUSES lists
 use Filament\Actions\EditAction;                                  // "Edit" button on each row
-use Filament\Actions\ViewAction;                                  // NEW: "View" button on each row
+use Filament\Actions\ViewAction;                                  // "View" button on each row
 use Filament\Tables\Columns\TextColumn;                           // text column
 use Filament\Tables\Filters\SelectFilter;                         // dropdown filter
 use Filament\Tables\Table;                                        // the table itself
@@ -17,19 +17,19 @@ class EnquiriesTable
     {
         return $table
             ->modifyQueryUsing(fn (Builder $query) => $query->with(['customer', 'contact', 'responsible']))  // load in one go (faster)
-            ->defaultSort('created_at', 'desc')                   // newest first
+            ->defaultSort('enquiry_date', 'desc')                 // CHANGED: newest enquiry date first
             ->columns([
                 TextColumn::make('enquiry_no')
                     ->label('Enquiry')
                     ->searchable()                                // search box finds by number
-                    ->sortable(),
+                    ->sortable(),                                 // click the header to sort
                 TextColumn::make('customer.company_name')
                     ->label('Customer')
                     ->description(fn (Enquiry $record) => $record->customer?->customer_code)  // CUS-0001 underneath
                     ->searchable(),                               // search box finds by company name
                 TextColumn::make('contact.name')
                     ->label('Contact')
-                    ->placeholder('—'),
+                    ->placeholder('—'),                           // shown when empty
                 TextColumn::make('channel')
                     ->label('Channel')
                     ->badge()                                     // grey pill
@@ -51,24 +51,29 @@ class EnquiriesTable
                         'lost'      => 'danger',                  // red
                         default     => 'gray',                    // evaluation
                     }),
-                TextColumn::make('created_at')
+                TextColumn::make('enquiry_date')                  // CHANGED: the day the customer actually asked
                     ->label('Received')
-                    ->dateTime('d M Y, H:i')                      // e.g. 29 Nov 2026, 14:05
-                    ->sortable(),
+                    ->date('d M Y')                               // e.g. 20 Nov 2026
+                    ->sortable(),                                 // click the header to sort
+                TextColumn::make('created_at')                    // NEW: when it was typed into the system
+                    ->label('Entered on')
+                    ->dateTime('d M Y, H:i')                      // e.g. 01 Dec 2026, 14:05
+                    ->sortable()                                  // click the header to sort
+                    ->toggleable(isToggledHiddenByDefault: true), // hidden until switched on from the column menu
             ])
             ->filters([
                 SelectFilter::make('status')
                     ->label('Status')
-                    ->options(Enquiry::STATUSES),
+                    ->options(Enquiry::STATUSES),                 // pick a status
                 SelectFilter::make('channel')
                     ->label('Channel')
-                    ->options(Enquiry::CHANNELS),
+                    ->options(Enquiry::CHANNELS),                 // pick a channel
                 SelectFilter::make('responsible_id')
                     ->label('Responsible')
                     ->relationship('responsible', 'name'),        // pick a person
             ])
             ->recordActions([
-                ViewAction::make(),                               // NEW: open the View page
+                ViewAction::make(),                               // open the View page
                 EditAction::make(),                               // only shown where the policy allows
             ])
             ->emptyStateHeading('No enquiries yet')               // shown when the list is empty

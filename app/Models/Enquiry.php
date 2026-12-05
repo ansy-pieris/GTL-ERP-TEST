@@ -1,19 +1,20 @@
 <?php
 
-namespace App\Models;
+namespace App\Models;                                     // where this class lives
 
+use App\Notifications\EnquiryAssigned;                    // NEW: the "assigned to you" alert
 use App\Support\NumberGenerator;                          // the number machine (ENQ-2026-0001…)
 use Illuminate\Database\Eloquent\Attributes\Fillable;     // lets us list the columns forms may save
 use Illuminate\Database\Eloquent\Model;                   // base class for every model
 use Illuminate\Database\Eloquent\Relations\BelongsTo;     // "belongs to" link type
-use Illuminate\Database\Eloquent\Relations\HasMany;       // NEW: "has many" link type
+use Illuminate\Database\Eloquent\Relations\HasMany;       // "has many" link type
 use Illuminate\Support\Facades\Storage;                   // used to delete files
 use Spatie\Activitylog\Models\Concerns\LogsActivity;      // switches on the activity log for this model
 use Spatie\Activitylog\Support\LogOptions;                // settings for what gets logged
 
 // One request for GTL's services from a customer (ENQ-2026-0001)
 #[Fillable([                                              // enquiry_no and created_by: system only
-    'customer_id', 'contact_id', 'channel', 'status', 'responsible_id', 'remarks',
+    'customer_id', 'contact_id', 'channel', 'enquiry_date', 'status', 'responsible_id', 'remarks',
     'attachments', 'attachment_names',
 ])]
 class Enquiry extends Model
@@ -50,6 +51,7 @@ class Enquiry extends Model
     protected function casts(): array
     {
         return [
+            'enquiry_date'     => 'date',                 // stored date ↔ a real date (for "20 Nov 2026")
             'attachments'      => 'array',                // stored text ↔ a real list of file paths
             'attachment_names' => 'array',                // stored text ↔ a real list of original names
         ];
@@ -79,7 +81,7 @@ class Enquiry extends Model
         return $this->belongsTo(User::class, 'created_by');      // column named because it isn't "user_id"
     }
 
-    // NEW: the service blocks of this enquiry, in block order
+    // The service blocks of this enquiry, in block order
     public function serviceBlocks(): HasMany
     {
         return $this->hasMany(EnquiryService::class)->orderBy('sort_order');
@@ -91,6 +93,18 @@ class Enquiry extends Model
         return in_array($this->status, static::LOCKED_STATUSES);
     }
 
+    // NEW: tell the responsible person "this enquiry is now yours" — unless they did it themselves
+    public function notifyNewResponsible(): void
+    {
+        if (blank($this->responsible_id)) return;                 // nobody responsible (e.g. a new online enquiry)
+        if ((int) $this->responsible_id === (int) auth()->id()) return;   // you assigned yourself → no alert
+
+        $person = User::find($this->responsible_id);              // looked up fresh (never an old, cached name)
+        if (! $person || ! $person->is_active) return;            // missing or switched off → no alert
+
+        $person->notify(new EnquiryAssigned($this, auth()->user()?->name));   // email + bell, "assigned by Peter"
+    }
+
     // Automatic rules
     protected static function booted(): void
     {
@@ -98,6 +112,9 @@ class Enquiry extends Model
         static::creating(function (Enquiry $enquiry) {
             if (blank($enquiry->enquiry_no)) {                     // no number yet → ask the number machine
                 $enquiry->enquiry_no = NumberGenerator::next('enquiry');   // e.g. ENQ-2026-0001
+            }
+            if (blank($enquiry->enquiry_date)) {                   // no date given (e.g. the online form) → today
+                $enquiry->enquiry_date = today();
             }
             if (blank($enquiry->created_by) && auth()->check()) {  // entered by a logged-in staff member → remember who
                 $enquiry->created_by = auth()->id();
@@ -107,11 +124,23 @@ class Enquiry extends Model
             }                                                      // online → stays empty = Unassigned
         });
 
+        // NEW: just after a NEW enquiry is saved — alert the responsible person (skipped when it's the creator)
+        static::created(function (Enquiry $enquiry) {
+            $enquiry->notifyNewResponsible();
+        });
+
+        // NEW: just after an enquiry is CHANGED — if the responsible person changed, alert the new one
+        static::updated(function (Enquiry $enquiry) {
+            if ($enquiry->wasChanged('responsible_id')) {          // only when the responsible person actually changed
+                $enquiry->notifyNewResponsible();
+            }
+        });
+
         // Just after an enquiry is DELETED (Super Admin) → remove its files from the server too
         // (its blocks, answers, cargo rows and activities are removed by the database automatically)
         static::deleted(function (Enquiry $enquiry) {
-            if (! empty($enquiry->attachments)) {
-                Storage::disk('local')->delete($enquiry->attachments);
+            if (! empty($enquiry->attachments)) {                  // it had files…
+                Storage::disk('local')->delete($enquiry->attachments);   // …delete them from the private storage
             }
         });
     }
@@ -121,11 +150,11 @@ class Enquiry extends Model
     {
         return LogOptions::defaults()
             ->logOnly([
-                'enquiry_no', 'customer_id', 'contact_id', 'channel', 'status', 'responsible_id', 'created_by', 'remarks',
+                'enquiry_no', 'customer_id', 'contact_id', 'channel', 'enquiry_date', 'status', 'responsible_id', 'created_by', 'remarks',
                 'attachment_names',
             ])
-            ->logOnlyDirty()
-            ->dontLogEmptyChanges()
+            ->logOnlyDirty()                              // only fields that changed
+            ->dontLogEmptyChanges()                       // skip saves that changed nothing
             ->useLogName('enquiries');                    // its own log group
     }
 }

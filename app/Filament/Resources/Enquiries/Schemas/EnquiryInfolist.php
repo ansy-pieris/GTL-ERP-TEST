@@ -1,16 +1,16 @@
 <?php
 
-namespace App\Filament\Resources\Enquiries\Schemas;
+namespace App\Filament\Resources\Enquiries\Schemas;               // where this class lives
 
 use App\Filament\Resources\Customers\CustomerResource;            // to link to the company's page
 use App\Models\Customer;                                          // type hint for the label helper
 use App\Models\Enquiry;                                           // CHANNELS and STATUSES lists
-use App\Support\CustomerMatcher;                                  // NEW: the "possibly the same company" warning
+use App\Support\CustomerMatcher;                                  // the "possibly the same company" warning
 use Filament\Infolists\Components\TextEntry;                      // shows one value
 use Filament\Infolists\Components\ViewEntry;                      // shows a part using our own Blade file
 use Filament\Schemas\Components\Section;                          // a titled box
 use Filament\Schemas\Schema;                                      // holds the page layout
-use Filament\Support\Icons\Heroicon;                              // NEW: icon list
+use Filament\Support\Icons\Heroicon;                              // icon list
 
 // The enquiry's View page: read-only boxes (an "infolist")
 class EnquiryInfolist
@@ -31,38 +31,38 @@ class EnquiryInfolist
                 Section::make('Enquiry')
                     ->columns(['default' => 1, 'md' => 3])         // 3 columns on wide screens, 1 on phones
                     ->schema([
-                        // NEW: duplicate warning (only for an online enquiry that created a new company with a similar name)
+                        // Duplicate warning (only for an online enquiry that created a new company with a similar name)
                         TextEntry::make('possible_duplicate')
                             ->label('Check before assigning')
                             ->state(fn (Enquiry $record) => CustomerMatcher::warningFor($record))
-                            ->icon(Heroicon::OutlinedExclamationTriangle)
+                            ->icon(Heroicon::OutlinedExclamationTriangle)   // warning triangle
                             ->color('warning')                     // yellow
-                            ->columnSpanFull()
+                            ->columnSpanFull()                     // full width
                             ->visible(fn (Enquiry $record) => filled(CustomerMatcher::warningFor($record))),
-                        TextEntry::make('enquiry_no')->label('Enquiry no.'),
+                        TextEntry::make('enquiry_no')->label('Enquiry no.'),   // ENQ-2026-0001
                         TextEntry::make('status')
                             ->label('Status')
                             ->badge()                              // coloured pill (same colours as the list)
                             ->formatStateUsing(fn (string $state) => Enquiry::STATUSES[$state] ?? $state)
                             ->color(fn (string $state) => match ($state) {
-                                'new'       => 'info',
-                                'quoted'    => 'primary',
-                                'follow_up' => 'warning',
-                                'won'       => 'success',
-                                'lost'      => 'danger',
-                                default     => 'gray',
+                                'new'       => 'info',             // blue
+                                'quoted'    => 'primary',          // green
+                                'follow_up' => 'warning',          // yellow
+                                'won'       => 'success',          // green
+                                'lost'      => 'danger',           // red
+                                default     => 'gray',             // evaluation
                             }),
                         TextEntry::make('channel')
                             ->label('Channel')
-                            ->formatStateUsing(fn (string $state) => Enquiry::CHANNELS[$state] ?? $state),
+                            ->formatStateUsing(fn (string $state) => Enquiry::CHANNELS[$state] ?? $state),   // friendly name
                         TextEntry::make('company')
                             ->label('Company')
                             ->state(fn (Enquiry $record) => static::customerLabel($record->customer))
                             ->url(fn (Enquiry $record) => CustomerResource::getUrl('view', ['record' => $record->customer_id]))  // click to open the company
-                            ->color('primary'),
+                            ->color('primary'),                    // green link
                         TextEntry::make('contact.name')
                             ->label('Contact person')
-                            ->placeholder('—'),
+                            ->placeholder('—'),                    // shown when empty
                         TextEntry::make('contact_details')
                             ->label('Phone / email')
                             ->state(fn (Enquiry $record) => collect([$record->contact?->phone, $record->contact?->email])->filter()->join(' · ') ?: null)
@@ -70,21 +70,24 @@ class EnquiryInfolist
                         TextEntry::make('responsible.name')
                             ->label('Responsible')
                             ->placeholder('Unassigned')            // shown when nobody is responsible
-                            ->color(fn (Enquiry $record) => $record->responsible_id ? null : 'danger'),
+                            ->color(fn (Enquiry $record) => $record->responsible_id ? null : 'danger'),   // red when Unassigned
                         TextEntry::make('creator.name')
                             ->label('Entered by')
                             ->placeholder('Online form'),          // nobody entered it = it came in online
-                        TextEntry::make('created_at')
-                            ->label('Received')
-                            ->dateTime('d M Y, H:i'),
+                        TextEntry::make('enquiry_date')            // CHANGED: the day the customer actually asked
+                            ->label('Received on')
+                            ->date('d M Y'),                       // e.g. 20 Nov 2026
+                        TextEntry::make('created_at')              // NEW: when it was typed into the system
+                            ->label('Entered on')
+                            ->dateTime('d M Y, H:i'),              // e.g. 01 Dec 2026, 14:05
                         TextEntry::make('customer.accountManager.name')
                             ->label('Account manager')
-                            ->placeholder('Unassigned'),
+                            ->placeholder('Unassigned'),           // shown when the company has none
                         TextEntry::make('found_us')
                             ->label('How they found us')
                             ->state(function (Enquiry $record) {
-                                $c = $record->customer;
-                                if (! $c?->enquirySource) return null;
+                                $c = $record->customer;            // the enquiry's company
+                                if (! $c?->enquirySource) return null;   // none recorded
                                 return $c->enquirySource->name . ($c->enquiry_source_details ? " ({$c->enquiry_source_details})" : '');
                             })
                             ->placeholder('Not recorded'),
@@ -102,7 +105,7 @@ class EnquiryInfolist
                 Section::make('Remarks')
                     ->visible(fn (Enquiry $record) => filled($record->remarks))
                     ->schema([
-                        TextEntry::make('remarks')->hiddenLabel(),
+                        TextEntry::make('remarks')->hiddenLabel(),  // the remarks text
                     ]),
 
                 // BOX 4 — attachments (hidden if none), drawn by our own Blade file

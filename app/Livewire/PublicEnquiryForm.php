@@ -133,7 +133,7 @@ class PublicEnquiryForm extends Component implements HasSchemas, HasActions
                                         ->multiple()              // more than one file
                                         ->maxFiles(5)             // up to 5 files online
                                         ->maxSize(5120)           // 5 MB each (in KB)
-                                        ->disk(config('filesystems.enquiry_uploads_disk'))           // the server's private storage
+                                        ->disk('local')           // the server's private storage
                                         ->directory('enquiry-attachments')   // folder inside it
                                         ->visibility('private')   // never public
                                         ->storeFileNamesIn('attachment_names') // remember the original file names

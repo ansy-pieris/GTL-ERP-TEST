@@ -8,7 +8,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;                       // "send this 
 use Illuminate\Notifications\Messages\MailMessage;                // builds a neat email
 use Illuminate\Notifications\Notification;                        // base class for notifications
 
-// The email to the CUSTOMER after they submit the online form: "We received your enquiry ENQ-…"
+// The email to the CUSTOMER: "We received your enquiry ENQ-…" with a summary (online form AND staff-entered)
 class EnquiryReceived extends Notification implements ShouldQueue
 {
     use Queueable;                                                // sent in the background by the queue worker
@@ -25,15 +25,18 @@ class EnquiryReceived extends Notification implements ShouldQueue
     // The email itself
     public function toMail(object $notifiable): MailMessage
     {
-        $no = $this->enquiry->enquiry_no;                         // e.g. ENQ-2026-0031
-        $name = $this->enquiry->contact?->name;                   // e.g. Sunil
+        $enquiry = $this->enquiry->loadMissing(['customer', 'contact']);   // CHANGED: the company and person, for the summary
+        $blocks = $enquiry->serviceBlocks()                       // CHANGED: the services exactly as saved…
+            ->with(['answers.options', 'cargoRows', 'activities'])   // …with their answers, cargo and activities (in one go)
+            ->get();
+        $name = $enquiry->contact?->name;                         // e.g. Sunil
 
         return (new MailMessage)
-            ->subject("We received your enquiry {$no}")
-            ->greeting($name ? "Dear {$name}," : 'Hello,')
-            ->line('Thank you for contacting Global Park. We have received your enquiry.')
-            ->line("Your reference number is **{$no}**.")         // bold in the email
-            ->line('Our team will contact you shortly. Please quote this number if you get in touch.')
-            ->salutation("Regards,\nGlobal Park");
+            ->subject("We received your enquiry {$enquiry->enquiry_no} – Global Transportation & Logistics")   // CHANGED: company name
+            ->markdown('mail.enquiry-received', [                 // CHANGED: our email layout (resources/views/mail/enquiry-received.blade.php)
+                'enquiry'  => $enquiry,                           // the enquiry
+                'blocks'   => $blocks,                            // its services
+                'greeting' => $name ? "Dear {$name}," : 'Hello,', // "Dear Sunil,"
+            ]);
     }
 }
