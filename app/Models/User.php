@@ -71,7 +71,7 @@ class User extends Authenticatable implements FilamentUser
             $notification->url = Filament::getResetPasswordUrl($token, $this);                              // Filament's reset page
         }
 
-        $this->notify($notification);                                                                        // queue the email for sending
+       $this->notifyNow($notification);                                                                   // queue the email for sending
     }
 
     // CHANGED: readable temporary password (e.g. Xk7m-Qp4r-Tz9w), force a change at next login, and return it so IT can see it once
